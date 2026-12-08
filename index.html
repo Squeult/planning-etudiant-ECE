@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning étudiant</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;font:14px Arial;color:#243047}
+header{background:#19365b;color:white;padding:22px}
+main{max-width:1100px;margin:auto;padding:16px}
+nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:8px}
+button{background:#19365b;color:white;border:0;border-radius:6px;padding:12px;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:white;table-layout:fixed}
+td,th{border:1px solid #dce2eb;padding:7px;overflow-wrap:anywhere}
+td{height:65px;cursor:pointer}
+th{background:#e8edf5}
+.activity{background:#dce9ff}
+small{display:block;color:#64748b;margin-top:12px}
+</style>
+</head>
+<body>
+<header><h2>Mon espace étudiant</h2>Planning personnel — 2026 / 2027</header>
+<main>
+<nav>
+<button onclick="move(-1)">❮</button>
+<strong id="week"></strong>
+<button onclick="move(1)">❯</button>
+</nav>
+<div id="calendar"></div>
+<small>Planning personnel : cours, projets et révisions.</small>
+</main>
+<script>
+const start=new Date(2026,8,7,12);
+let date=new Date(2026,11,7,12);
+const days=['Lun.','Mar.','Mer.','Jeu.','Ven.'];
+function format(d){
+return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+}
+function move(n){
+const next=new Date(date);
+next.setDate(next.getDate()+7*n);
+if(next>=start){date=next;render();}
+}
+function render(){
+let end=new Date(date);
+end.setDate(end.getDate()+4);
+document.getElementById('week').textContent=format(date)+' — '+format(end);
+const table=document.createElement('table');
+const head=table.insertRow();
+head.insertCell().textContent='Heure';
+days.forEach((day,i)=>{
+let d=new Date(date);
+d.setDate(d.getDate()+i);
+head.insertCell().textContent=day+' '+format(d);
+});
+for(let h=8;h<20;h++){
+let row=table.insertRow();
+row.insertCell().textContent=h+'h – '+(h+1)+'h';
+for(let i=0;i<5;i++){
+let d=new Date(date);
+d.setDate(d.getDate()+i);
+let key=d.toDateString()+'-'+h;
+let cell=row.insertCell();
+if(d<new Date(2026,8,8,0))continue;
+let value=localStorage.getItem(key)||'';
+cell.textContent=value;
+if(value)cell.className='activity';
+cell.onclick=()=>{
+let v=prompt('Activité réelle : cours, révision, projet…',value);
+if(v!==null){localStorage.setItem(key,v);render();}
+};
+}
+}
+document.getElementById('calendar').replaceChildren(table);
+}
+render();
+</script>
+</body>
+</html>
